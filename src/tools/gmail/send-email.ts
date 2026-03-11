@@ -33,17 +33,20 @@ export async function sendEmail(
 
   const contentType = isHtml ? 'text/html' : 'text/plain';
 
-  let email = [
+  // Build headers, filtering out unused cc/bcc lines.
+  // The blank line separating headers from body (RFC 2822 §2.1) is added
+  // explicitly so `.filter(Boolean)` cannot remove it.
+  const headers = [
     `To: ${toAddresses}`,
-    cc ? `Cc: ${ccAddresses}` : '',
-    bcc ? `Bcc: ${bccAddresses}` : '',
+    cc ? `Cc: ${ccAddresses}` : null,
+    bcc ? `Bcc: ${bccAddresses}` : null,
     `Subject: ${subject}`,
     `Content-Type: ${contentType}; charset=UTF-8`,
-    '',
-    body,
   ]
     .filter(Boolean)
     .join('\n');
+
+  let email = headers + '\n\n' + (body || '');
 
   // Base64url encode the email
   const encodedEmail = Buffer.from(email)
